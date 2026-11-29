@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from "react";
 
 import {
@@ -25,9 +24,8 @@ import {
 
 import ItemFilters from "../components/ItemFilters";
 import BorrowItem from "../components/BorrowItem";
-
-const API_URL =
-  "https://localhost:7000/api/LibraryRepo/ListItems";
+const base = import.meta.env.VITE_API_URL;
+const API_URL = `${base}/LibraryRepo/ListItems`;
 
 const DEFAULT_IMAGE = "/images/CoverNotAvailable.png";
 
@@ -118,9 +116,7 @@ export default function Home() {
         });
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load items: HTTP ${response.status}`
-          );
+          throw new Error(`Failed to load items: HTTP ${response.status}`);
         }
 
         const data = await response.json();
@@ -176,8 +172,8 @@ export default function Home() {
       prevItems.map((item) =>
         String(item.id) === String(itemId)
           ? { ...item, isAvailable: false }
-          : item
-      )
+          : item,
+      ),
     );
   }
 
@@ -186,23 +182,14 @@ export default function Home() {
   // ===============================
 
   const filteredItems = useMemo(() => {
-    const {
-      search,
-      searchBy,
-      type,
-      year,
-      sortBy,
-      availableOnly,
-    } = filters;
+    const { search, searchBy, type, year, sortBy, availableOnly } = filters;
 
     const searchText = search.trim().toLowerCase();
 
     const result = items.filter((item) => {
       // Search by title or author
       const searchValue =
-        searchBy === "author"
-          ? item.authorPublisher
-          : item.title;
+        searchBy === "author" ? item.authorPublisher : item.title;
 
       const matchesSearch =
         !searchText ||
@@ -213,56 +200,40 @@ export default function Home() {
       // Filter by type
       const matchesType =
         type === "all" ||
-        String(item.itemType ?? "").toLowerCase() ===
-          type.toLowerCase();
+        String(item.itemType ?? "").toLowerCase() === type.toLowerCase();
 
       // Filter by year
       const matchesYear =
-        year === "" ||
-        Number(item.yearOfPublication) === Number(year);
+        year === "" || Number(item.yearOfPublication) === Number(year);
 
       // Filter by availability
-      const matchesAvailability =
-        !availableOnly || item.isAvailable === true;
+      const matchesAvailability = !availableOnly || item.isAvailable === true;
 
-      return (
-        matchesSearch &&
-        matchesType &&
-        matchesYear &&
-        matchesAvailability
-      );
+      return matchesSearch && matchesType && matchesYear && matchesAvailability;
     });
 
     // Sorting
     result.sort((a, b) => {
       switch (sortBy) {
         case "available": {
-          const difference =
-            Number(b.isAvailable) -
-            Number(a.isAvailable);
+          const difference = Number(b.isAvailable) - Number(a.isAvailable);
 
           return difference !== 0
             ? difference
-            : String(a.title ?? "").localeCompare(
-                String(b.title ?? "")
-              );
+            : String(a.title ?? "").localeCompare(String(b.title ?? ""));
         }
 
         case "title":
-          return String(a.title ?? "").localeCompare(
-            String(b.title ?? "")
-          );
+          return String(a.title ?? "").localeCompare(String(b.title ?? ""));
 
         case "newest":
           return (
-            Number(b.yearOfPublication ?? 0) -
-            Number(a.yearOfPublication ?? 0)
+            Number(b.yearOfPublication ?? 0) - Number(a.yearOfPublication ?? 0)
           );
 
         case "oldest":
           return (
-            Number(a.yearOfPublication ?? 0) -
-            Number(b.yearOfPublication ?? 0)
+            Number(a.yearOfPublication ?? 0) - Number(b.yearOfPublication ?? 0)
           );
 
         default:
@@ -277,18 +248,13 @@ export default function Home() {
   // Pagination
   // ===============================
 
-  const totalPages = Math.ceil(
-    filteredItems.length / PAGE_SIZE
-  );
+  const totalPages = Math.ceil(filteredItems.length / PAGE_SIZE);
 
-  const currentPage = Math.min(
-    page,
-    Math.max(totalPages, 1)
-  );
+  const currentPage = Math.min(page, Math.max(totalPages, 1));
 
   const paginatedItems = filteredItems.slice(
     (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
+    currentPage * PAGE_SIZE,
   );
 
   // ===============================
@@ -296,7 +262,7 @@ export default function Home() {
   // ===============================
 
   const availableCount = items.filter(
-    (item) => item.isAvailable === true
+    (item) => item.isAvailable === true,
   ).length;
 
   // ===============================
@@ -313,7 +279,20 @@ export default function Home() {
         p: { xs: 2, md: 3 },
       }}
     >
-      {/* Page Header */}
+      <Box
+        component="img"
+        src="/images/library image.jpg"
+        alt="Library banner"
+        sx={{
+          display: "block",
+          width: "100%",
+          height: { xs: 180, sm: 260, md: 340 },
+          objectFit: "cover",
+          borderRadius: 3,
+          mb: 2,
+        }}
+      />
+
       <Stack
         direction={{ xs: "column", sm: "row" }}
         justifyContent="space-between"
@@ -325,26 +304,18 @@ export default function Home() {
         sx={{ mb: 3 }}
       >
         <Box>
-          <Typography
-            variant="h4"
-            fontWeight={700}
-            sx={{ mb: 1 }}
-          >
+          <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>
             Explore Our Library
           </Typography>
 
           <Typography variant="body2" color="text.secondary">
-            Discover and borrow books, magazines,
-            and newspapers.
+            Discover and borrow books, magazines, and newspapers.
           </Typography>
         </Box>
 
         {!loading && !error && (
           <Stack direction="row" spacing={1}>
-            <Chip
-              label={`${items.length} Items`}
-              variant="outlined"
-            />
+            <Chip label={`${items.length} Items`} variant="outlined" />
 
             <Chip
               label={`${availableCount} Available`}
@@ -354,10 +325,6 @@ export default function Home() {
           </Stack>
         )}
       </Stack>
-
-      {/* ======================= */}
-      {/* Unified Search & Filters */}
-      {/* ======================= */}
 
       <Paper
         variant="outlined"
@@ -374,10 +341,6 @@ export default function Home() {
         />
       </Paper>
 
-      {/* ======================= */}
-      {/* Results Header          */}
-      {/* ======================= */}
-
       {!loading && !error && (
         <Box
           sx={{
@@ -387,25 +350,15 @@ export default function Home() {
             mb: 3,
           }}
         >
-          <Typography
-            variant="subtitle1"
-            fontWeight={600}
-          >
+          <Typography variant="subtitle1" fontWeight={600}>
             Library Catalog
           </Typography>
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-          >
+          <Typography variant="body2" color="text.secondary">
             {filteredItems.length} items found
           </Typography>
         </Box>
       )}
-
-      {/* ======================= */}
-      {/* Loading Skeletons       */}
-      {/* ======================= */}
 
       {loading && (
         <Grid container spacing={3}>
@@ -420,30 +373,19 @@ export default function Home() {
               }}
             >
               <Card sx={{ borderRadius: 3 }}>
-                <Skeleton
-                  variant="rectangular"
-                  height={230}
-                />
+                <Skeleton variant="rectangular" height={230} />
 
                 <Box sx={{ p: 3 }}>
                   <Skeleton height={35} width="85%" />
                   <Skeleton width="60%" />
 
-                  <Skeleton
-                    variant="rounded"
-                    height={35}
-                    sx={{ mt: 3 }}
-                  />
+                  <Skeleton variant="rounded" height={35} sx={{ mt: 3 }} />
                 </Box>
               </Card>
             </Grid>
           ))}
         </Grid>
       )}
-
-      {/* ======================= */}
-      {/* Error State             */}
-      {/* ======================= */}
 
       {!loading && error && (
         <Box sx={{ py: 4 }}>
@@ -453,330 +395,263 @@ export default function Home() {
 
           <Button
             variant="contained"
-            onClick={() =>
-              setRefresh((prev) => prev + 1)
-            }
+            onClick={() => setRefresh((prev) => prev + 1)}
           >
             Try Again
           </Button>
         </Box>
       )}
 
-      {/* ======================= */}
-      {/* Empty State             */}
-      {/* ======================= */}
+      {!loading && !error && filteredItems.length === 0 && (
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 5,
+            textAlign: "center",
+            borderRadius: 3,
+          }}
+        >
+          <Typography variant="h5" fontWeight={600} sx={{ mb: 1 }}>
+            No Items Found
+          </Typography>
 
-      {!loading &&
-        !error &&
-        filteredItems.length === 0 && (
-          <Paper
-            variant="outlined"
-            sx={{
-              p: 5,
-              textAlign: "center",
-              borderRadius: 3,
-            }}
-          >
-            <Typography
-              variant="h5"
-              fontWeight={600}
-              sx={{ mb: 1 }}
-            >
-              No Items Found
-            </Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>
+            Try changing your search or filters.
+          </Typography>
 
-            <Typography
-              color="text.secondary"
-              sx={{ mb: 3 }}
-            >
-              Try changing your search or filters.
-            </Typography>
+          <Button variant="outlined" onClick={handleResetFilters}>
+            Reset Filters
+          </Button>
+        </Paper>
+      )}
 
-            <Button
-              variant="outlined"
-              onClick={handleResetFilters}
-            >
-              Reset Filters
-            </Button>
-          </Paper>
-        )}
+      {!loading && !error && filteredItems.length > 0 && (
+        <>
+          <Grid container spacing={3}>
+            {paginatedItems.map((item) => (
+              <Grid
+                key={item.id}
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  lg: 3,
+                  xl: 3,
+                }}
+              >
+                <Card
+                  sx={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    borderRadius: 3,
+                    overflow: "hidden",
+                    border: "1px solid",
+                    borderColor: "divider",
+                    boxShadow: "0 2px 10px rgba(0,0,0,0.04)",
+                    transition: "transform 0.25s, box-shadow 0.25s",
 
-      {/* ======================= */}
-      {/* Items Grid              */}
-      {/* ======================= */}
-
-      {!loading &&
-        !error &&
-        filteredItems.length > 0 && (
-          <>
-            <Grid container spacing={3}>
-              {paginatedItems.map((item) => (
-                <Grid
-                  key={item.id}
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    lg: 4,
-                    xl: 3,
+                    "&:hover": {
+                      transform: "translateY(-5px)",
+                      boxShadow: "0 12px 28px rgba(0,0,0,0.12)",
+                    },
                   }}
                 >
-                  <Card
+                  <Box
                     sx={{
-                      height: "100%",
+                      height: 240,
+                      bgcolor: "#f3f6f5",
                       display: "flex",
-                      flexDirection: "column",
-                      borderRadius: 3,
-                      overflow: "hidden",
-                      border: "1px solid",
-                      borderColor: "divider",
-                      boxShadow:
-                        "0 2px 10px rgba(0,0,0,0.04)",
-                      transition:
-                        "transform 0.25s, box-shadow 0.25s",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      p: 3,
+                      position: "relative",
+                    }}
+                  >
+                    <CardMedia
+                      component="img"
+                      image={item.imageUrl || DEFAULT_IMAGE}
+                      alt={item.title || "Library item"}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = DEFAULT_IMAGE;
+                      }}
+                      sx={{
+                        width: "auto",
+                        maxWidth: "100%",
+                        height: "100%",
+                        objectFit: "contain",
+                        filter: "drop-shadow(0 5px 7px rgba(0,0,0,0.12))",
+                      }}
+                    />
 
-                      "&:hover": {
-                        transform: "translateY(-5px)",
-                        boxShadow:
-                          "0 12px 28px rgba(0,0,0,0.12)",
+                    <Chip
+                      label={item.isAvailable ? "Available" : "Unavailable"}
+                      color={item.isAvailable ? "success" : "error"}
+                      size="small"
+                      sx={{
+                        position: "absolute",
+                        top: 12,
+                        right: 12,
+                        fontWeight: 600,
+                      }}
+                    />
+                  </Box>
+
+                  <CardContent
+                    sx={{
+                      flexGrow: 1,
+                      p: 2.5,
+                    }}
+                  >
+                    <Chip
+                      label={item.itemType}
+                      size="small"
+                      variant="outlined"
+                      sx={{ mb: 2 }}
+                    />
+
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontSize: 17,
+                        fontWeight: 700,
+                        lineHeight: 1.4,
+                        mb: 1,
+                        minHeight: 48,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {item.title}
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{
+                        minHeight: 42,
+                        mb: 2,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {item.authorPublisher}
+                    </Typography>
+
+                    <Divider sx={{ mb: 2 }} />
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Typography variant="body2" color="text.secondary">
+                        Published
+                      </Typography>
+
+                      <Typography variant="body2" fontWeight={600}>
+                        {item.yearOfPublication ?? "N/A"}
+                      </Typography>
+                    </Box>
+                  </CardContent>
+
+                  <CardActions
+                    sx={{
+                      px: 2.5,
+                      pb: 2.5,
+                      pt: 0,
+                      mt: "auto",
+                      display: "flex",
+                      gap: 1,
+                      "& > :not(style) ~ :not(style)": {
+                        ml: 0,
                       },
                     }}
                   >
-                    {/* Item Image */}
+                    <Button
+                      variant="outlined"
+                      onClick={() => setSelectedItem(item)}
+                      sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        borderRadius: 2,
+                        textTransform: "none",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Details
+                    </Button>
+
                     <Box
                       sx={{
-                        height: 240,
-                        bgcolor: "#f3f6f5",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        p: 3,
-                        position: "relative",
-                      }}
-                    >
-                      <CardMedia
-                        component="img"
-                        image={
-                          item.imageUrl || DEFAULT_IMAGE
-                        }
-                        alt={item.title || "Library item"}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src =
-                            DEFAULT_IMAGE;
-                        }}
-                        sx={{
-                          width: "auto",
-                          maxWidth: "100%",
-                          height: "100%",
-                          objectFit: "contain",
-                          filter:
-                            "drop-shadow(0 5px 7px rgba(0,0,0,0.12))",
-                        }}
-                      />
+                        flex: 1,
+                        minWidth: 0,
 
-                      <Chip
-                        label={
-                          item.isAvailable
-                            ? "Available"
-                            : "Unavailable"
-                        }
-                        color={
-                          item.isAvailable
-                            ? "success"
-                            : "error"
-                        }
-                        size="small"
-                        sx={{
-                          position: "absolute",
-                          top: 12,
-                          right: 12,
+                        "& .MuiButton-root": {
+                          width: "100%",
+                          bgcolor: "#176b51",
+                          color: "white",
+                          borderRadius: 2,
                           fontWeight: 600,
-                        }}
-                      />
-                    </Box>
+                          textTransform: "none",
 
-                    {/* Item Information */}
-                    <CardContent
-                      sx={{
-                        flexGrow: 1,
-                        p: 2.5,
-                      }}
-                    >
-                      <Chip
-                        label={item.itemType}
-                        size="small"
-                        variant="outlined"
-                        sx={{ mb: 2 }}
-                      />
+                          "&:hover": {
+                            bgcolor: "#12543f",
+                          },
 
-                      <Typography
-                        variant="h6"
-                        sx={{
-                          fontSize: 17,
-                          fontWeight: 700,
-                          lineHeight: 1.4,
-                          mb: 1,
-                          minHeight: 48,
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {item.title}
-                      </Typography>
-
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{
-                          minHeight: 42,
-                          mb: 2,
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                        }}
-                      >
-                        {item.authorPublisher}
-                      </Typography>
-
-                      <Divider sx={{ mb: 2 }} />
-
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                        }}
-                      >
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                        >
-                          Published
-                        </Typography>
-
-                        <Typography
-                          variant="body2"
-                          fontWeight={600}
-                        >
-                          {item.yearOfPublication ?? "N/A"}
-                        </Typography>
-                      </Box>
-                    </CardContent>
-
-                    {/* Card Actions */}
-                    <CardActions
-                      sx={{
-                        px: 2.5,
-                        pb: 2.5,
-                        pt: 0,
-                        mt: "auto",
-                        display: "flex",
-                        gap: 1,
-                        "& > :not(style) ~ :not(style)": {
-                          ml: 0,
+                          "&.Mui-disabled": {
+                            bgcolor: "#e5e7eb",
+                            color: "#9ca3af",
+                          },
                         },
                       }}
                     >
-                      {/* View Details */}
-                      <Button
-                        variant="outlined"
-                        onClick={() =>
-                          setSelectedItem(item)
-                        }
-                        sx={{
-                          flex: 1,
-                          minWidth: 0,
-                          borderRadius: 2,
-                          textTransform: "none",
-                          fontWeight: 600,
-                        }}
-                      >
-                        Details
-                      </Button>
+                      <BorrowItem item={item} onBorrow={handleBorrowSuccess} />
+                    </Box>
+                  </CardActions>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
 
-                      {/* Borrow Button */}
-                      <Box
-                        sx={{
-                          flex: 1,
-                          minWidth: 0,
-
-                          "& .MuiButton-root": {
-                            width: "100%",
-                            bgcolor: "#176b51",
-                            color: "white",
-                            borderRadius: 2,
-                            fontWeight: 600,
-                            textTransform: "none",
-
-                            "&:hover": {
-                              bgcolor: "#12543f",
-                            },
-
-                            "&.Mui-disabled": {
-                              bgcolor: "#e5e7eb",
-                              color: "#9ca3af",
-                            },
-                          },
-                        }}
-                      >
-                        <BorrowItem
-                          item={item}
-                          onBorrow={handleBorrowSuccess}
-                        />
-                      </Box>
-                    </CardActions>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  mt: 5,
-                }}
-              >
-                <Pagination
-                  count={totalPages}
-                  page={currentPage}
-                  onChange={(_, value) =>
-                    setPage(value)
-                  }
-                  color="primary"
-                  shape="rounded"
-                />
-              </Box>
-            )}
-
-            {/* Results Information */}
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="center"
-              sx={{ mt: 2 }}
+          {totalPages > 1 && (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                mt: 5,
+              }}
             >
-              Showing{" "}
-              {(currentPage - 1) * PAGE_SIZE + 1}
-              {" - "}
-              {Math.min(
-                currentPage * PAGE_SIZE,
-                filteredItems.length
-              )}
-              {" of "}
-              {filteredItems.length} items
-            </Typography>
-          </>
-        )}
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={(_, value) => setPage(value)}
+                color="primary"
+                shape="rounded"
+              />
+            </Box>
+          )}
 
-      {/* ======================= */}
-      {/* Item Details Dialog     */}
-      {/* ======================= */}
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            textAlign="center"
+            sx={{ mt: 2 }}
+          >
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}
+            {" - "}
+            {Math.min(currentPage * PAGE_SIZE, filteredItems.length)}
+            {" of "}
+            {filteredItems.length} items
+          </Typography>
+        </>
+      )}
 
       <Dialog
         open={Boolean(selectedItem)}
@@ -789,14 +664,11 @@ export default function Home() {
           },
         }}
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>
-          Item Details
-        </DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>Item Details</DialogTitle>
 
         <DialogContent dividers>
           {selectedItem && (
             <Stack spacing={3}>
-              {/* Item Image & Info */}
               <Box
                 sx={{
                   display: "flex",
@@ -813,15 +685,11 @@ export default function Home() {
               >
                 <Box
                   component="img"
-                  src={
-                    selectedItem.imageUrl ||
-                    DEFAULT_IMAGE
-                  }
+                  src={selectedItem.imageUrl || DEFAULT_IMAGE}
                   alt={selectedItem.title}
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src =
-                      DEFAULT_IMAGE;
+                    e.currentTarget.src = DEFAULT_IMAGE;
                   }}
                   sx={{
                     width: 120,
@@ -833,11 +701,7 @@ export default function Home() {
                 />
 
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography
-                    variant="h6"
-                    fontWeight={700}
-                    sx={{ mb: 1 }}
-                  >
+                  <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
                     {selectedItem.title}
                   </Typography>
 
@@ -849,12 +713,7 @@ export default function Home() {
                     {selectedItem.authorPublisher}
                   </Typography>
 
-                  <Stack
-                    direction="row"
-                    spacing={1}
-                    flexWrap="wrap"
-                    useFlexGap
-                  >
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                     <Chip
                       label={selectedItem.itemType}
                       size="small"
@@ -863,15 +722,9 @@ export default function Home() {
 
                     <Chip
                       label={
-                        selectedItem.isAvailable
-                          ? "Available"
-                          : "Unavailable"
+                        selectedItem.isAvailable ? "Available" : "Unavailable"
                       }
-                      color={
-                        selectedItem.isAvailable
-                          ? "success"
-                          : "error"
-                      }
+                      color={selectedItem.isAvailable ? "success" : "error"}
                       size="small"
                     />
                   </Stack>
@@ -880,12 +733,8 @@ export default function Home() {
 
               <Divider />
 
-              {/* Item Details */}
               <Box>
-                <DetailRow
-                  label="Item ID"
-                  value={selectedItem.id}
-                />
+                <DetailRow label="Item ID" value={selectedItem.id} />
 
                 <DetailRow
                   label="Year of Publication"
@@ -894,10 +743,7 @@ export default function Home() {
 
                 {selectedItem.itemType === "Book" && (
                   <>
-                    <DetailRow
-                      label="ISBN"
-                      value={selectedItem.isbn}
-                    />
+                    <DetailRow label="ISBN" value={selectedItem.isbn} />
 
                     <DetailRow
                       label="Number of Pages"
@@ -913,10 +759,7 @@ export default function Home() {
                       value={selectedItem.issueNumber}
                     />
 
-                    <DetailRow
-                      label="Category"
-                      value={selectedItem.category}
-                    />
+                    <DetailRow label="Category" value={selectedItem.category} />
                   </>
                 )}
 
@@ -926,17 +769,12 @@ export default function Home() {
                       label="Publication Date"
                       value={
                         selectedItem.publicationDate
-                          ? String(
-                              selectedItem.publicationDate
-                            ).slice(0, 10)
+                          ? String(selectedItem.publicationDate).slice(0, 10)
                           : null
                       }
                     />
 
-                    <DetailRow
-                      label="Region"
-                      value={selectedItem.region}
-                    />
+                    <DetailRow label="Region" value={selectedItem.region} />
                   </>
                 )}
               </Box>
@@ -945,10 +783,7 @@ export default function Home() {
         </DialogContent>
 
         <DialogActions sx={{ p: 2 }}>
-          <Button
-            variant="contained"
-            onClick={() => setSelectedItem(null)}
-          >
+          <Button variant="contained" onClick={() => setSelectedItem(null)}>
             Close
           </Button>
         </DialogActions>

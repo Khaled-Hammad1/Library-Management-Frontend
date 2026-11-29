@@ -23,6 +23,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 
+const base = import.meta.env.VITE_API_URL;
 export default function SignUp() {
   const navigate = useNavigate();
 
@@ -59,7 +60,7 @@ export default function SignUp() {
 
     try {
       const response = await fetch(
-        "https://localhost:7000/api/MemberRepo/AddMember",
+        `${base}/MemberRepo/AddMember`,
         {
           method: "POST",
           headers: {

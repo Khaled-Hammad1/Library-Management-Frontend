@@ -14,9 +14,11 @@ import CloseIcon from "@mui/icons-material/Close";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 
+const base = import.meta.env.VITE_API_URL;
 export default function Members() {
   const { token } = useContext(AuthContext);
 
@@ -28,6 +30,7 @@ export default function Members() {
   const [showEdit, setShowEdit] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [open, setOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const handleClickOpen = (item) => {
     setSelectedMember(item);
@@ -52,7 +55,7 @@ export default function Members() {
         setError("");
 
         const response = await fetch(
-          "https://localhost:7000/api/MemberRepo/ListMember",
+          `${base}/MemberRepo/ListMember`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -95,7 +98,7 @@ export default function Members() {
   async function handleDelete(id) {
     try {
       const response = await fetch(
-        `https://localhost:7000/api/MemberRepo/DeleteMember/${id}`,
+        `${base}/MemberRepo/DeleteMember/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -104,23 +107,40 @@ export default function Members() {
         },
       );
 
+      setOpen(false);
+      if (response.status === 409) {
+        setDeleteError(
+          "This member cannot be deleted because they have existing borrowing records.",
+        );
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Delete failed: ${response.status}`);
       }
-      setOpen(false);
+
       setRefresh((prev) => prev + 1);
     } catch (err) {
-      setError(err.message);
+      setDeleteError(err.message);
     }
   }
 
   const columns = [
-    { field: "id", headerName: "ID", flex: 1 },
-    { field: "name", headerName: "Name", flex: 1 },
-    { field: "email", headerName: "Email", flex: 1 },
-    { field: "phoneNumber", headerName: "Phone Number", flex: 1 },
-    { field: "membershipId", headerName: "Membership ID", flex: 1 },
-    { field: "roleOfMem", headerName: "Role", flex: 1 },
+    { field: "id", headerName: "ID", flex: 1, minWidth: 70 },
+    { field: "name", headerName: "Name", flex: 1, minWidth: 140 },
+    { field: "email", headerName: "Email", flex: 1, minWidth: 190 },
+    {
+      field: "phoneNumber",
+      headerName: "Phone Number",
+      flex: 1,
+      minWidth: 140,
+    },
+    {
+      field: "membershipId",
+      headerName: "Membership ID",
+      flex: 1,
+      minWidth: 150,
+    },
+    { field: "roleOfMem", headerName: "Role", flex: 1, minWidth: 100 },
     {
       field: "actions",
       headerName: "Actions",
@@ -144,16 +164,26 @@ export default function Members() {
         </Stack>
       ),
       flex: 1,
+      minWidth: 110,
     },
   ];
   const paginationModel = { page: 0, pageSize: 5 };
 
   return (
-    <>
-      <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>
+    <Box sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }}>
+      <Typography
+        variant="h6"
+        sx={{ fontSize: { xs: "0.75rem", sm: "0.85rem" } ,color: "rgb(175, 163, 51)" }}
+      >
+        LIBRARY ADMINISTRATION
+      </Typography>
+      <Typography
+        variant="h6"
+        sx={{ fontSize: { xs: "1.125rem", sm: "1.5rem" } }}
+      >
         Members List
       </Typography>
-      <Typography color="text.secondary">
+      <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
         Here you can manage the members in the library. You can add new members,
         edit existing ones, or delete members that are no longer needed.
       </Typography>
@@ -163,6 +193,7 @@ export default function Members() {
         justifyContent="space-between"
         alignItems="center"
         mb={2}
+        sx={{ minWidth: 0 }}
       >
         <IconButton
           variant="outlined"
@@ -215,16 +246,60 @@ export default function Members() {
         </DialogActions>
       </Dialog>
 
-      <Paper sx={{ height: 400, width: "100%" }}>
+      <Paper
+        sx={{
+          height: 400,
+          width: "100%",
+          minWidth: 0,
+          maxWidth: "100%",
+          overflow: "hidden",
+        }}
+      >
         <DataGrid
           rows={members}
           columns={columns}
           showToolbar
           pageSizeOptions={[5, 10]}
           initialState={{ pagination: { paginationModel } }}
-          sx={{ border: 0 }}
+          sx={{
+            border: 0,
+            width: "100%",
+            minWidth: 0,
+            "& .MuiDataGrid-toolbarContainer": {
+              flexWrap: { xs: "wrap", sm: "nowrap" },
+            },
+            "& .MuiDataGrid-footerContainer": {
+              flexWrap: { xs: "wrap", sm: "nowrap" },
+            },
+          }}
         />
       </Paper>
-    </>
+
+      <Dialog
+        open={Boolean(deleteError)}
+        onClose={() => setDeleteError("")}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle
+          sx={{
+            fontWeight: 700,
+            color: "error.main",
+          }}
+        >
+          Cannot Delete Item
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography color="text.secondary">{deleteError}</Typography>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button variant="contained" onClick={() => setDeleteError("")}>
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
   );
 }

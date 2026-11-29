@@ -13,12 +13,14 @@ import CloseIcon from "@mui/icons-material/Close";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
 import Button from "@mui/material/Button";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
+const base = import.meta.env.VITE_API_URL;
 export default function Items() {
   const { token } = useContext(AuthContext);
   const [refresh, setRefresh] = useState(0);
@@ -29,6 +31,7 @@ export default function Items() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const handleClickOpen = (item) => {
     setSelectedItem(item);
@@ -52,7 +55,7 @@ export default function Items() {
         setLoading(true);
         setError("");
         const response = await fetch(
-          "https://localhost:7000/api/LibraryRepo/ListItems",
+          `${base}/LibraryRepo/ListItems`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -91,7 +94,7 @@ export default function Items() {
   async function handleDelete(itemId) {
     try {
       const response = await fetch(
-        `https://localhost:7000/api/LibraryRepo/DeleteItem/${itemId}`,
+        `${base}/LibraryRepo/DeleteItem/${itemId}`,
         {
           method: "DELETE",
           headers: {
@@ -99,32 +102,39 @@ export default function Items() {
           },
         },
       );
+      setOpen(false);
+      if (response.status === 409) {
+        setDeleteError(
+          "This item cannot be deleted because it has existing borrowing records.",
+        );
+        return;
+      }
 
-      console.log(response);
       if (!response.ok) {
         throw new Error(`Delete failed: ${response.status}`);
       }
-      setOpen(false);
 
       setRefresh((prev) => prev + 1);
     } catch (err) {
-      setError(err.message);
+      setDeleteError(err.message);
     }
   }
 
   const columns = [
-    { field: "id", headerName: "ID", flex: 1 },
-    { field: "title", headerName: "Title", flex: 1 },
-    { field: "authorPublisher", headerName: "Author", flex: 1 },
+    { field: "id", headerName: "ID", flex: 1, minWidth: 70 },
+    { field: "title", headerName: "Title", flex: 1, minWidth: 160 },
+    { field: "authorPublisher", headerName: "Author", flex: 1, minWidth: 150 },
     {
       field: "yearOfPublication",
       headerName: "Year of Publication",
       flex: 1,
+      minWidth: 160,
     },
     {
       field: "isAvailable",
       headerName: "Available",
       flex: 1,
+      minWidth: 145,
       renderCell: (params) => (
         <Box
           sx={{ display: "flex", alignItems: "center", gap: 1, height: "100%" }}
@@ -141,7 +151,7 @@ export default function Items() {
         </Box>
       ),
     },
-    { field: "itemType", headerName: "Item Type", flex: 1 },
+    { field: "itemType", headerName: "Item Type", flex: 1, minWidth: 110 },
     {
       field: "actions",
       headerName: "Actions",
@@ -165,17 +175,30 @@ export default function Items() {
         </Stack>
       ),
       flex: 1,
+      minWidth: 110,
     },
   ];
 
   const paginationModel = { page: 0, pageSize: 5 };
 
   return (
-    <>
-      <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>
+    <Box sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }}>
+      <Typography
+        variant="h6"
+        sx={{
+          fontSize: { xs: "0.75rem", sm: "0.85rem" },
+          color: "rgb(175, 163, 51)",
+        }}
+      >
+        LIBRARY ADMINISTRATION
+      </Typography>
+      <Typography
+        variant="h6"
+        sx={{ fontSize: { xs: "1.125rem", sm: "1.5rem" } }}
+      >
         Items List
       </Typography>
-      <Typography color="text.secondary">
+      <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
         Here you can manage the items in the library. You can add new items,
         edit existing ones, or delete items that are no longer needed.
       </Typography>
@@ -185,6 +208,8 @@ export default function Items() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
+          minWidth: 0,
           mb: 2,
         }}
       >
@@ -212,7 +237,7 @@ export default function Items() {
 
       {showEdit && (
         <EditItem
-          item={selectedItem} // Assuming you want to edit the first item for demonstration
+          item={selectedItem}
           onItemUpdated={() => {
             setRefresh((prev) => prev + 1);
           }}
@@ -232,7 +257,7 @@ export default function Items() {
         <DialogTitle id="alert-dialog-title">
           {"Are you sure that you want to delete this item?"}
         </DialogTitle>
-        <DialogActions>
+        <DialogActions sx={{ flexWrap: "wrap" }}>
           <Button onClick={handleClose} autoFocus>
             No
           </Button>
@@ -240,16 +265,50 @@ export default function Items() {
         </DialogActions>
       </Dialog>
 
-      <Paper sx={{ height: 400, width: "100%" }}>
+      <Paper
+        sx={{ height: 400, width: "100%", minWidth: 0, overflow: "hidden" }}
+      >
         <DataGrid
           rows={items}
           columns={columns}
           initialState={{ pagination: { paginationModel } }}
           showToolbar
           pageSizeOptions={[5, 10]}
-          sx={{ border: 0 }}
+          sx={{
+            border: 0,
+            width: "100%",
+            minWidth: 0,
+            "& .MuiDataGrid-toolbarContainer": {
+              flexWrap: "wrap",
+            },
+          }}
         />
       </Paper>
-    </>
+      <Dialog
+        open={Boolean(deleteError)}
+        onClose={() => setDeleteError("")}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle
+          sx={{
+            fontWeight: 700,
+            color: "error.main",
+          }}
+        >
+          Cannot Delete Item
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography color="text.secondary">{deleteError}</Typography>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2, flexWrap: "wrap" }}>
+          <Button variant="contained" onClick={() => setDeleteError("")}>
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
   );
 }

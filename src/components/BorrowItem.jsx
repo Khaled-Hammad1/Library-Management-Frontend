@@ -17,6 +17,7 @@ import {
   Chip,
 } from "@mui/material";
 
+const base = import.meta.env.VITE_API_URL;
 export default function BorrowItem({ item, onBorrow }) {
   const [open, setOpen] = useState(false);
   const [durationDays, setDurationDays] = useState(7);
@@ -53,7 +54,7 @@ export default function BorrowItem({ item, onBorrow }) {
 
     try {
       const response = await fetch(
-        `https://localhost:7000/api/BorrowingRepo/BorrowItem/${item.id}/${durationDays}`,
+        `${base}/BorrowingRepo/BorrowItem/${item.id}/${durationDays}`,
         {
           method: "POST",
           headers: {

@@ -22,6 +22,7 @@ import {
 
 import { styled } from "@mui/material/styles";
 
+const base = import.meta.env.VITE_API_URL;
 const Item = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(1),
   backgroundColor: theme.palette.background.paper,
@@ -66,7 +67,7 @@ export default function AddMember({ onMemberAdded, onClose }) {
 
     try {
       const response = await fetch(
-        "https://localhost:7000/api/MemberRepo/AddMember",
+        `${base}/MemberRepo/AddMember`,
         {
           method: "POST",
           headers: {

@@ -32,6 +32,7 @@ const Item = styled(Paper)(({ theme }) => ({
   }),
 }));
 
+const base = import.meta.env.VITE_API_URL;
 export default function AddItem({ onItemAdded, onClose }) {
   const { token } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
@@ -100,7 +101,7 @@ export default function AddItem({ onItemAdded, onClose }) {
     console.log("Processed ItemData:", itemData);
     try {
       const response = await fetch(
-        "https://localhost:7000/api/LibraryRepo/AddItem",
+        `${base}/LibraryRepo/AddItem`,
         {
           method: "POST",
           headers: {

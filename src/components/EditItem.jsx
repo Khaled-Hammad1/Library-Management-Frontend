@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import Paper from "@mui/material/Paper";
 
+const base = import.meta.env.VITE_API_URL;
 const Item = styled(Paper)(({ theme }) => ({
   backgroundColor: "#fff",
   ...theme.typography.body2,
@@ -55,10 +56,11 @@ export default function EditItem({ item, onItemUpdated, onCancel }) {
     category: item.category,
     publicationDate: item.publicationDate
       ? item.publicationDate.slice(0, 10)
-      : "",
+      : null,
     region: item.region,
   });
   console.log("EditItem formData:", formData);
+
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
     setFormData((prevData) => ({
@@ -74,7 +76,7 @@ export default function EditItem({ item, onItemUpdated, onCancel }) {
 
     try {
       const resonse = await fetch(
-        `https://localhost:7000/api/LibraryRepo/UpdateItem/${item.id}`,
+        `${base}/LibraryRepo/UpdateItem/${item.id}`,
         {
           method: "PUT",
           headers: {

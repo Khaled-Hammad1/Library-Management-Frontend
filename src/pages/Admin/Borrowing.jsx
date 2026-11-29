@@ -11,6 +11,8 @@ import {
   ToggleButtonGroup,
 } from "@mui/material";
 import { Card, CardContent, CardActionArea } from "@mui/material";
+
+const base = import.meta.env.VITE_API_URL;
 export default function Borrowing() {
   const { token } = useContext(AuthContext);
   const [Allborrowings, setAllBorrowings] = useState([]);
@@ -27,7 +29,7 @@ export default function Borrowing() {
         setLoading(true);
         setError("");
         const response = await fetch(
-          "https://localhost:7000/api/BorrowingRepo/AllBorrowings",
+          `${base}/BorrowingRepo/AllBorrowings`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -73,6 +75,7 @@ export default function Borrowing() {
   if (error) {
     return <p>Error: {error}</p>;
   }
+
   const filteredBorrowings = Allborrowings.filter((borrowing) => {
     if (filter === "Active") {
       return (
@@ -104,21 +107,24 @@ export default function Borrowing() {
 
     return false;
   });
+
   const columns = [
     { field: "borrowingId", headerName: "ID", width: 70 },
-    { field: "memberName", headerName: "Member Name", flex: 1 },
-    { field: "itemTitle", headerName: "Item Title", flex: 1 },
+    { field: "memberName", headerName: "Member Name", flex: 1, minWidth: 160 },
+    { field: "itemTitle", headerName: "Item Title", flex: 1, minWidth: 180 },
     {
       field: "borrowDate",
       headerName: "Borrow Date",
       type: "date",
       flex: 1,
+      minWidth: 140,
     },
     {
       field: "dueDate",
       headerName: "Due Date",
       type: "date",
       flex: 1,
+      minWidth: 140,
     },
     {
       field: "status",
@@ -161,12 +167,26 @@ export default function Borrowing() {
       sx={{
         p: { xs: 2, md: 3 },
         width: "100%",
+        maxWidth: "100%",
+        minWidth: 0,
         boxSizing: "border-box",
       }}
     >
       {/* Page Header */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>
+      <Box sx={{ mb: 4, minWidth: 0 }}>
+        <Typography
+          variant="h6"
+          sx={{
+            fontSize: { xs: "0.75rem", sm: "0.85rem" },
+            color: "rgb(175, 163, 51)",
+          }}
+        >
+          LIBRARY ADMINISTRATION
+        </Typography>
+        <Typography
+          variant="h6"
+          sx={{ fontSize: { xs: "1.125rem", sm: "1.5rem" } }}
+        >
           Borrowings Management
         </Typography>
 
@@ -180,8 +200,9 @@ export default function Borrowing() {
         sx={{
           display: "grid",
           gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(3, 1fr)",
+            xs: "minmax(0, 1fr)",
+            sm: "repeat(2, minmax(0, 1fr))",
+            md: "repeat(3, minmax(0, 1fr))",
           },
           gap: 2,
           mb: 4,
@@ -211,6 +232,7 @@ export default function Borrowing() {
             key={card.title}
             variant="outlined"
             sx={{
+              minWidth: 0,
               borderRadius: 3,
               transition: "0.2s",
               borderColor: filter === card.filterValue ? card.color : "divider",
@@ -220,7 +242,7 @@ export default function Borrowing() {
             }}
           >
             <CardActionArea onClick={() => setFilter(card.filterValue)}>
-              <CardContent sx={{ p: 3 }}>
+              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                 <Typography variant="body2" color="text.secondary">
                   {card.title}
                 </Typography>
@@ -246,33 +268,44 @@ export default function Borrowing() {
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: { xs: "stretch", sm: "center" },
           flexWrap: "wrap",
           gap: 2,
           mb: 3,
+          minWidth: 0,
         }}
       >
-        <ToggleButtonGroup
-          value={filter}
-          exclusive
-          onChange={(event, newFilter) => {
-            if (newFilter !== null) {
-              setFilter(newFilter);
-            }
-          }}
-          size="small"
+        <Box
           sx={{
-            "& .Mui-selected": {
-              backgroundColor: "#e8f5e9 !important",
-              color: "#00875a !important",
-            },
+            maxWidth: "100%",
+            overflowX: "auto",
+            WebkitOverflowScrolling: "touch",
           }}
         >
-          <ToggleButton value="All">All</ToggleButton>
-          <ToggleButton value="Active">Active</ToggleButton>
-          <ToggleButton value="Overdue">Overdue</ToggleButton>
-          <ToggleButton value="History">History</ToggleButton>
-        </ToggleButtonGroup>
+          <ToggleButtonGroup
+            value={filter}
+            exclusive
+            onChange={(event, newFilter) => {
+              if (newFilter !== null) {
+                setFilter(newFilter);
+              }
+            }}
+            size="small"
+            sx={{
+              flexWrap: "nowrap",
+              "& .MuiToggleButton-root": { whiteSpace: "nowrap" },
+              "& .Mui-selected": {
+                backgroundColor: "#e8f5e9 !important",
+                color: "#00875a !important",
+              },
+            }}
+          >
+            <ToggleButton value="All">All</ToggleButton>
+            <ToggleButton value="Active">Active</ToggleButton>
+            <ToggleButton value="Overdue">Overdue</ToggleButton>
+            <ToggleButton value="History">History</ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
 
         <TextField
           label="Search Borrowings by Member Name"
@@ -285,6 +318,7 @@ export default function Borrowing() {
               xs: "100%",
               sm: 280,
             },
+            maxWidth: "100%",
           }}
         />
       </Box>
@@ -294,6 +328,8 @@ export default function Borrowing() {
         elevation={0}
         sx={{
           width: "100%",
+          maxWidth: "100%",
+          minWidth: 0,
           borderRadius: 3,
           overflow: "hidden",
           border: "1px solid #e5e7eb",
@@ -315,6 +351,8 @@ export default function Borrowing() {
           pageSizeOptions={[5, 10, 20]}
           disableRowSelectionOnClick
           sx={{
+            width: "100%",
+            minWidth: 0,
             border: 0,
             "& .MuiDataGrid-columnHeaders": {
               backgroundColor: "#f8fafc",

@@ -1,4 +1,3 @@
-
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router";
 import { AuthContext } from "../context/AuthContext.js";
@@ -26,6 +25,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import LoginIcon from "@mui/icons-material/Login";
 
+const base = import.meta.env.VITE_API_URL;
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
@@ -49,9 +49,10 @@ export default function Login() {
 
     try {
       const response = await fetch(
-        "https://localhost:7000/api/Auth/Login",
+        `${base}/Auth/Login`,
         {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },

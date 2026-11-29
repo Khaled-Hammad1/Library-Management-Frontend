@@ -22,6 +22,7 @@ import PaymentsIcon from "@mui/icons-material/Payments";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import ReplayIcon from "@mui/icons-material/Replay";
 
+const base = import.meta.env.VITE_API_URL;
 export default function BorrowingHistory() {
   const { token, id } = useContext(AuthContext);
 
@@ -36,7 +37,7 @@ export default function BorrowingHistory() {
 
       try {
         const response = await fetch(
-          `https://localhost:7000/api/MemberRepo/ShowBorrowingHistory/${id}`,
+          `${base}/MemberRepo/ShowBorrowingHistory/${id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -105,7 +106,7 @@ export default function BorrowingHistory() {
   async function handleReturnBook(borrowingId) {
     try {
       const response = await fetch(
-        `https://localhost:7000/api/BorrowingRepo/ReturnItem/${borrowingId}`,
+        `${base}/BorrowingRepo/ReturnItem/${borrowingId}`,
         {
           method: "PUT",
           headers: {
@@ -139,9 +140,20 @@ export default function BorrowingHistory() {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box
+      sx={{
+        p: { xs: 1.5, sm: 2, md: 3 },
+        width: "100%",
+        minWidth: 0,
+        boxSizing: "border-box",
+      }}
+    >
       {/* Page Header */}
-      <Typography variant="h4" fontWeight="bold" sx={{ mb: 1 }}>
+      <Typography
+        variant="h4"
+        fontWeight="bold"
+        sx={{ mb: 1, fontSize: { xs: "1.75rem", sm: "2.125rem" } }}
+      >
         My Borrowings
       </Typography>
 
@@ -150,9 +162,9 @@ export default function BorrowingHistory() {
       </Typography>
 
       {/* Summary Cards */}
-      <Grid container spacing={3} sx={{ mb: 4 }}>
+      <Grid container spacing={{ xs: 2, sm: 3 }} sx={{ mb: 4 }}>
         {/* Active */}
-        <Grid size={{ xs: 12, sm: 4 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card sx={{ p: 2, borderRadius: 3 }}>
             <CardContent>
               <MenuBookIcon sx={{ fontSize: 35, color: "#176b51", mb: 2 }} />
@@ -167,7 +179,7 @@ export default function BorrowingHistory() {
         </Grid>
 
         {/* Overdue */}
-        <Grid size={{ xs: 12, sm: 4 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card sx={{ p: 2, borderRadius: 3 }}>
             <CardContent>
               <WarningAmberIcon
@@ -184,7 +196,7 @@ export default function BorrowingHistory() {
         </Grid>
 
         {/* Fines */}
-        <Grid size={{ xs: 12, sm: 4 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card sx={{ p: 2, borderRadius: 3 }}>
             <CardContent>
               <PaymentsIcon sx={{ fontSize: 35, color: "#1976d2", mb: 2 }} />
@@ -209,7 +221,7 @@ export default function BorrowingHistory() {
       {activeBorrowings.length === 0 ? (
         <Alert severity="info">You don't have any active borrowings.</Alert>
       ) : (
-        <Grid container spacing={3}>
+        <Grid container spacing={{ xs: 2, sm: 3 }}>
           {activeBorrowings.map((borrowing) => {
             const daysLeft = getDaysLeft(borrowing.dueDate);
             const isOverdue = daysLeft < 0;
@@ -218,13 +230,29 @@ export default function BorrowingHistory() {
               <Grid key={borrowing.id} size={{ xs: 12, md: 6 }}>
                 <Paper
                   sx={{
-                    p: 3,
+                    p: { xs: 2, sm: 3 },
                     borderRadius: 3,
                     height: "100%",
                     border: "1px solid #e0e0e0",
+                    width: "100%",
+                    minWidth: 0,
+                    boxSizing: "border-box",
                   }}
                 >
-                  <Box sx={{ display: "flex", gap: 3 }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: {
+                        xs: "column",
+                        sm: "row",
+                        md: "column",
+                        lg: "row",
+                      },
+                      flexWrap: "wrap",
+                      gap: { xs: 2, sm: 3 },
+                      minWidth: 0,
+                    }}
+                  >
                     {/* Book Placeholder */}
                     <Box
                       sx={{
@@ -236,9 +264,10 @@ export default function BorrowingHistory() {
                         alignItems: "center",
                         justifyContent: "center",
                         flexShrink: 0,
+                        overflow: "hidden",
                       }}
                     >
-                      <Card sx={{ maxWidth: 345 }}>
+                      <Card sx={{ maxWidth: 345, width: "100%", height: "100%" }}>
                         <CardMedia
                           component="img"
                           image={
@@ -260,7 +289,14 @@ export default function BorrowingHistory() {
                     </Box>
 
                     {/* Book Details */}
-                    <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                    <Box
+                      sx={{
+                        flexGrow: 1,
+                        minWidth: 0,
+                        flexBasis: { sm: 180, md: "auto", lg: 180 },
+                        overflowWrap: "anywhere",
+                      }}
+                    >
                       <Typography variant="h6" fontWeight="bold">
                         {borrowing.libraryItem?.title}
                       </Typography>
@@ -304,12 +340,14 @@ export default function BorrowingHistory() {
                         display: "flex",
                         alignItems: "flex-end",
                         justifyContent: "flex-end",
+                        width: { xs: "100%", sm: "auto", md: "100%", lg: "auto" },
                       }}
                     >
                       <Button
                         variant="contained"
                         sx={{
-                          ml: 2,
+                          ml: { xs: 0, sm: 2, md: 0, lg: 2 },
+                          width: { xs: "100%", sm: "auto", md: "100%", lg: "auto" },
                           backgroundColor: "black",
                           "&:hover": { bgcolor: "#333" },
                         }}
