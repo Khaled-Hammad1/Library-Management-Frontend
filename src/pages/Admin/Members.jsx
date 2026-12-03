@@ -1,305 +1,330 @@
-import { useState, useEffect, useContext } from "react";
+import { useContext, useMemo } from "react";
 import { AuthContext } from "../../context/AuthContext";
-import AddMember from "../../components/AddMember";
-import EditMember from "../../components/EditMember";
-import { Box } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
-import IconButton from "@mui/material/IconButton";
-import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
-import EditIcon from "@mui/icons-material/Edit";
-import AddIcon from "@mui/icons-material/Add";
-import CloseIcon from "@mui/icons-material/Close";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
+
+import { Box, Paper, Typography } from "@mui/material";
+
+import DataGrid, {
+  Column,
+  Editing,
+  Popup,
+  Paging,
+  Pager,
+  Lookup,
+  Form,
+  SearchPanel,
+  FilterRow,
+  RequiredRule,
+  EmailRule,
+  PatternRule,
+  StringLengthRule,
+  Scrolling,
+} from "devextreme-react/data-grid";
+
+import { Item } from "devextreme-react/form";
+import CustomStore from "devextreme/data/custom_store";
 
 const base = import.meta.env.VITE_API_URL;
+
+const roles = ["Admin", "Member"];
+
 export default function Members() {
   const { token } = useContext(AuthContext);
 
-  const [members, setMembers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [refresh, setRefresh] = useState(0);
-  const [showAddMemberForm, setShowAddMemberForm] = useState(false);
-  const [showEdit, setShowEdit] = useState(false);
-  const [selectedMember, setSelectedMember] = useState(null);
-  const [open, setOpen] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  const store = useMemo(() => {
+    return new CustomStore({
+      key: "id",
+      loadMode: "raw",
 
-  const handleClickOpen = (item) => {
-    setSelectedMember(item);
-    setOpen(true);
-  };
+      // =========================
+      // GET - Load Members
+      // =========================
 
-  const handleClose = () => {
-    setOpen(false);
-  };
-
-  const handleEdit = (item) => {
-    setShowEdit(true);
-    setSelectedMember(item);
-  };
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function fetchMembers() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await fetch(
-          `${base}/MemberRepo/ListMember`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            signal: controller.signal,
-          },
-        );
-
-        if (!response.ok) {
-          throw new Error(`HTTP Error: ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log("Fetched members:", data); // Debugging line
-        setMembers(data);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchMembers();
-
-    return () => controller.abort();
-  }, [token, refresh]);
-
-  if (loading) {
-    return <p>Loading members...</p>;
-  }
-
-  if (error) {
-    return <p style={{ color: "red" }}>{error}</p>;
-  }
-
-  async function handleDelete(id) {
-    try {
-      const response = await fetch(
-        `${base}/MemberRepo/DeleteMember/${id}`,
-        {
-          method: "DELETE",
+      load: async () => {
+        const response = await fetch(`${base}/MemberRepo/ListMember`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        },
-      );
+        });
 
-      setOpen(false);
-      if (response.status === 409) {
-        setDeleteError(
-          "This member cannot be deleted because they have existing borrowing records.",
-        );
-        return;
-      }
-      if (!response.ok) {
-        throw new Error(`Delete failed: ${response.status}`);
-      }
+        if (!response.ok) {
+          throw new Error(`Failed to load members: ${response.status}`);
+        }
 
-      setRefresh((prev) => prev + 1);
-    } catch (err) {
-      setDeleteError(err.message);
-    }
-  }
+        return await response.json();
+      },
 
-  const columns = [
-    { field: "id", headerName: "ID", flex: 1, minWidth: 70 },
-    { field: "name", headerName: "Name", flex: 1, minWidth: 140 },
-    { field: "email", headerName: "Email", flex: 1, minWidth: 190 },
-    {
-      field: "phoneNumber",
-      headerName: "Phone Number",
-      flex: 1,
-      minWidth: 140,
-    },
-    {
-      field: "membershipId",
-      headerName: "Membership ID",
-      flex: 1,
-      minWidth: 150,
-    },
-    { field: "roleOfMem", headerName: "Role", flex: 1, minWidth: 100 },
-    {
-      field: "actions",
-      headerName: "Actions",
-      type: "actions",
-      renderCell: (params) => (
-        <Stack direction="row">
-          <IconButton
-            onClick={() => handleEdit(params.row)}
-            aria-label="edit"
-            color="primary"
-          >
-            <EditIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => handleClickOpen(params.row.id)}
-            aria-label="delete"
-            color="error"
-          >
-            <DeleteForeverIcon />
-          </IconButton>
-        </Stack>
-      ),
-      flex: 1,
-      minWidth: 110,
-    },
-  ];
-  const paginationModel = { page: 0, pageSize: 5 };
+      // =========================
+      // POST - Add Member
+      // =========================
+
+      insert: async (values) => {
+        const response = await fetch(`${base}/MemberRepo/AddMember`, {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+
+          body: JSON.stringify(values),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to add member: ${response.status}`);
+        }
+      },
+
+      // =========================
+      // PUT - Update Member
+      // =========================
+
+      update: async (key, values) => {
+        // Get original member data
+        const membersResponse = await fetch(`${base}/MemberRepo/ListMember`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!membersResponse.ok) {
+          throw new Error("Failed to load member data");
+        }
+
+        const members = await membersResponse.json();
+
+        const oldMember = members.find((member) => member.id === key);
+
+        if (!oldMember) {
+          throw new Error("Member not found");
+        }
+
+        // Merge original and updated values
+        const updatedMember = {
+          name: oldMember.name,
+          email: oldMember.email,
+          phoneNumber: oldMember.phoneNumber,
+          membershipId: oldMember.membershipId,
+          roleOfMem: oldMember.roleOfMem,
+          ...values,
+          id: key,
+        };
+
+        const response = await fetch(`${base}/MemberRepo/UpdateMember/${key}`, {
+          method: "PUT",
+
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+
+          body: JSON.stringify(updatedMember),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to update member: ${response.status}`);
+        }
+      },
+
+      // =========================
+      // DELETE - Delete Member
+      // =========================
+
+      remove: async (key) => {
+        const response = await fetch(`${base}/MemberRepo/DeleteMember/${key}`, {
+          method: "DELETE",
+
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.status === 409) {
+          throw new Error(
+            "This member cannot be deleted because they have existing borrowing records.",
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error(`Failed to delete member: ${response.status}`);
+        }
+      },
+    });
+  }, [token]);
 
   return (
-    <Box sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }}>
+    <Box
+      sx={{
+        width: "100%",
+        minWidth: 0,
+        maxWidth: "100%",
+      }}
+    >
       <Typography
         variant="h6"
-        sx={{ fontSize: { xs: "0.75rem", sm: "0.85rem" } ,color: "rgb(175, 163, 51)" }}
+        sx={{
+          fontSize: {
+            xs: "0.75rem",
+            sm: "0.85rem",
+          },
+          color: "rgb(175, 163, 51)",
+        }}
       >
         LIBRARY ADMINISTRATION
       </Typography>
+
       <Typography
         variant="h6"
-        sx={{ fontSize: { xs: "1.125rem", sm: "1.5rem" } }}
+        sx={{
+          fontSize: {
+            xs: "1.125rem",
+            sm: "1.5rem",
+          },
+        }}
       >
         Members List
       </Typography>
-      <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
+
+      <Typography color="text.secondary">
         Here you can manage the members in the library. You can add new members,
         edit existing ones, or delete members that are no longer needed.
       </Typography>
 
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
-        sx={{ minWidth: 0 }}
-      >
-        <IconButton
-          variant="outlined"
-          onClick={() => setShowAddMemberForm(!showAddMemberForm)}
-        >
-          {showAddMemberForm ? (
-            <CloseIcon color="error" />
-          ) : (
-            <AddIcon color="primary" />
-          )}
-        </IconButton>
-      </Box>
-
-      {showAddMemberForm && (
-        <AddMember
-          onMemberAdded={() => {
-            setShowAddMemberForm(false);
-            setRefresh((prev) => prev + 1);
-          }}
-          onClose={() => setShowAddMemberForm(false)}
-        />
-      )}
-
-      {showEdit && (
-        <EditMember
-          member={selectedMember}
-          onMemberUpdated={() => {
-            setRefresh((prev) => prev + 1);
-          }}
-          onCancel={() => {
-            setShowEdit(false);
-            setSelectedMember(null);
-          }}
-        />
-      )}
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="alert-dialog-title"
-        role="alertdialog"
-      >
-        <DialogTitle id="alert-dialog-title">
-          {"Are you sure that you want to delete this item?"}
-        </DialogTitle>
-        <DialogActions>
-          <Button onClick={handleClose} autoFocus>
-            No
-          </Button>
-          <Button onClick={() => handleDelete(selectedMember)}>Yes</Button>
-        </DialogActions>
-      </Dialog>
-
       <Paper
         sx={{
-          height: 400,
+          mt: 3,
           width: "100%",
           minWidth: 0,
           maxWidth: "100%",
-          overflow: "hidden",
         }}
       >
         <DataGrid
-          rows={members}
-          columns={columns}
-          showToolbar
-          pageSizeOptions={[5, 10]}
-          initialState={{ pagination: { paginationModel } }}
-          sx={{
-            border: 0,
-            width: "100%",
-            minWidth: 0,
-            "& .MuiDataGrid-toolbarContainer": {
-              flexWrap: { xs: "wrap", sm: "nowrap" },
-            },
-            "& .MuiDataGrid-footerContainer": {
-              flexWrap: { xs: "wrap", sm: "nowrap" },
-            },
-          }}
-        />
-      </Paper>
-
-      <Dialog
-        open={Boolean(deleteError)}
-        onClose={() => setDeleteError("")}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle
-          sx={{
-            fontWeight: 700,
-            color: "error.main",
-          }}
+          dataSource={store}
+          showBorders={true}
+          showRowLines={true}
+          showColumnLines={false}
+          hoverStateEnabled={true}
+          columnAutoWidth={true}
+          allowColumnResizing={true}
+          errorRowEnabled={true}
+          remoteOperations={false}
+          width="100%"
+          columnHidingEnabled={false}
+          columnMinWidth={120}
+          wordWrapEnabled={false}
         >
-          Cannot Delete Item
-        </DialogTitle>
+          <Scrolling
+            mode="standard"
+            showScrollbar="always"
+            useNative={false}
+            scrollByContent={true}
+            scrollByThumb={true}
+          />
+          {/* Search and Filtering */}
 
-        <DialogContent>
-          <Typography color="text.secondary">{deleteError}</Typography>
-        </DialogContent>
+          <SearchPanel
+            visible={true}
+            width={250}
+            placeholder="Search members..."
+          />
 
-        <DialogActions sx={{ p: 2 }}>
-          <Button variant="contained" onClick={() => setDeleteError("")}>
-            OK
-          </Button>
-        </DialogActions>
-      </Dialog>
+          <FilterRow visible={true} />
+
+          {/* Pagination */}
+
+          <Paging defaultPageSize={10} />
+
+          <Pager
+            visible={true}
+            showPageSizeSelector={true}
+            allowedPageSizes={[5, 10, 20]}
+            showInfo={true}
+          />
+
+          {/* Editing */}
+
+          <Editing
+            mode="popup"
+            allowUpdating={true}
+            allowAdding={true}
+            allowDeleting={true}
+            useIcons={true}
+            refreshMode="full"
+            confirmDelete={true}
+          >
+            <Popup
+              title="Member Info"
+              showTitle={true}
+              width="95%"
+              maxWidth={700}
+              height="auto"
+              maxHeight="90vh"
+            />
+
+            <Form>
+              <Item itemType="group" colCount={2} colSpan={2}>
+                <Item dataField="name" />
+
+                <Item dataField="email" />
+
+                <Item dataField="phoneNumber" />
+
+                <Item dataField="roleOfMem" />
+
+                <Item
+                  dataField="password"
+                  editorType="dxTextBox"
+                  editorOptions={{
+                    mode: "password",
+                  }}
+                />
+              </Item>
+            </Form>
+          </Editing>
+
+          {/* Columns */}
+
+          <Column dataField="name" caption="Name">
+            <RequiredRule />
+          </Column>
+
+          <Column dataField="email" caption="Email">
+            <RequiredRule />
+            <EmailRule message="Invalid email address" />
+          </Column>
+
+          <Column dataField="phoneNumber" caption="Phone Number">
+            <RequiredRule />
+
+            <PatternRule
+              pattern={/^[0-9]{10}$/}
+              message="Phone number must contain 10 digits"
+            />
+          </Column>
+
+          <Column dataField="membershipId" caption="Membership ID" width={170}>
+            <RequiredRule />
+          </Column>
+
+          <Column dataField="roleOfMem" caption="Role">
+            <Lookup dataSource={roles} />
+            <RequiredRule />
+          </Column>
+
+          <Column
+            dataField="password"
+            visible={false}
+            showInColumnChooser={false}
+            allowFiltering={false}
+            allowSearching={false}
+            allowSorting={false}
+          >
+            <StringLengthRule
+              min={8}
+              message="Password must contain at least 8 characters"
+            />
+          </Column>
+        </DataGrid>
+      </Paper>
     </Box>
   );
 }
