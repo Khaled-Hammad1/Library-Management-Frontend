@@ -7,7 +7,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import theme from "./theme.js";
 import "./index.css";
 import App from "./App.jsx";
-
+import "devextreme/dist/css/dx.fluent.blue.light.css";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ThemeProvider theme={theme}>

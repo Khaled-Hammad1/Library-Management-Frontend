@@ -335,6 +335,7 @@ export default function Borrowing() {
           border: "1px solid #e5e7eb",
         }}
       >
+ 
         <DataGrid
           rows={filteredBorrowings}
           columns={columns}
@@ -369,6 +370,10 @@ export default function Borrowing() {
             },
           }}
         />
+
+
+
+        
       </Paper>
     </Box>
   );

@@ -60,7 +60,7 @@ export default function SignUp() {
 
     try {
       const response = await fetch(
-        `${base}/MemberRepo/AddMember`,
+        `${base}/AuthController/SignUp`,
         {
           method: "POST",
           headers: {
